@@ -1,0 +1,28 @@
+cd ~/storage/downloads/editor && python -m http.server 8080
+
+// cd, rebuild & export WebAssembly 
+
+//mk1
+cd ~/leveldb-mcpe && \
+emcc libleveldb_mcpe.a -o bedrock_db.js \
+  -O3 \
+  -s USE_ZLIB=1 \
+  -s ALLOW_MEMORY_GROWTH=1 \
+  -s EXPORTED_RUNTIME_METHODS="['ccall', 'cwrap', 'lengthBytesUTF8', 'stringToUTF8', 'UTF8ToString', 'getValue', 'setValue']" \
+  -s EXPORTED_FUNCTIONS="['_leveldb_open', '_leveldb_close', '_leveldb_get', '_leveldb_options_create', '_leveldb_readoptions_create', '_leveldb_readoptions_destroy', '_leveldb_free', '_malloc', '_free', '_leveldb_create_iterator', '_leveldb_iter_seek_to_first', '_leveldb_iter_valid', '_leveldb_iter_next', '_leveldb_iter_key', '_leveldb_iter_value', '_leveldb_iter_destroy', '_leveldb_writeoptions_create', '_leveldb_writeoptions_destroy', '_leveldb_put']" && \
+cp bedrock_db.js bedrock_db.wasm ~/storage/downloads/
+
+//mk2
+cd ~/leveldb-mcpe && \
+emcc libleveldb_mcpe.a -o bedrock_db.js \
+  -O3 \
+  -s USE_ZLIB=1 \
+  -s ALLOW_MEMORY_GROWTH=1 \
+  -s EXPORTED_RUNTIME_METHODS="['ccall', 'cwrap', 'lengthBytesUTF8', 'stringToUTF8', 'UTF8ToString', 'getValue', 'setValue']" \
+  -s EXPORTED_FUNCTIONS="['_leveldb_open', '_leveldb_close', '_leveldb_get', '_leveldb_delete', '_leveldb_options_create', '_leveldb_options_destroy', '_leveldb_readoptions_create', '_leveldb_readoptions_destroy', '_leveldb_free', '_malloc', '_free', '_leveldb_create_iterator', '_leveldb_iter_seek', '_leveldb_iter_seek_to_first', '_leveldb_iter_valid', '_leveldb_iter_next', '_leveldb_iter_key', '_leveldb_iter_value', '_leveldb_iter_destroy', '_leveldb_writeoptions_create', '_leveldb_writeoptions_destroy', '_leveldb_put']" && \
+cp bedrock_db.js bedrock_db.wasm ~/storage/downloads/
+
+
+//mk3
+
+cd ~/leveldb-mcpe && emcc libleveldb_mcpe.a -o bedrock_db.js -O3 -s USE_ZLIB=1 -s ALLOW_MEMORY_GROWTH=1 -s EXPORTED_RUNTIME_METHODS="['ccall', 'cwrap', 'lengthBytesUTF8', 'stringToUTF8', 'UTF8ToString', 'getValue', 'setValue']" -s EXPORTED_FUNCTIONS="['_leveldb_open', '_leveldb_close', '_leveldb_get', '_leveldb_delete', '_leveldb_options_create', '_leveldb_options_destroy', '_leveldb_readoptions_create', '_leveldb_readoptions_destroy', '_leveldb_free', '_malloc', '_free', '_leveldb_create_iterator', '_leveldb_iter_seek', '_leveldb_iter_seek_to_first', '_leveldb_iter_valid', '_leveldb_iter_next', '_leveldb_iter_key', '_leveldb_iter_value', '_leveldb_iter_destroy', '_leveldb_writeoptions_create', '_leveldb_writeoptions_destroy', '_leveldb_put']" && cp bedrock_db.js bedrock_db.wasm ~/storage/downloads/

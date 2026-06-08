@@ -1,0 +1,662 @@
+@font-face {
+    font-family: 'BedrockFont';
+    src: url('BedrockFont.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+:root {
+    --mc-ui-bg: #c6c6c6;          
+    --mc-ui-border-light: #ffffff;
+    --mc-ui-border-dark: #555555;
+    --mc-ui-black: #000000;
+    --mc-slot-bg: #8b8b8b;        
+    --mc-green: #55ff55;          
+}
+
+* {
+    box-sizing: border-box;
+    font-family: 'BedrockFont', 'Courier New', monospace;
+    -webkit-font-smoothing: none;
+    image-rendering: pixelated; 
+}
+
+body {
+    background-color: #1d1d1d; 
+    color: var(--mc-ui-black);
+    margin: 0;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100vh;
+}
+
+.app-header {
+    background-color: var(--mc-ui-bg);
+    padding: 6px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 2px solid var(--mc-ui-black);
+    border-top-color: var(--mc-ui-border-light);
+    border-left-color: var(--mc-ui-border-light);
+    width: 100%;
+    margin-bottom: 5px;
+    box-shadow: 2px 2px 0px rgba(0,0,0,0.5);
+}
+
+.app-header h1 {
+    margin: 0;
+    font-size: 1.75rem;
+}
+
+
+.status-badge {
+    padding: 4px 8px;
+    background-color: var(--mc-slot-bg);
+    border: 2px solid var(--mc-ui-border-dark);
+    color: var(--mc-ui-black);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+}
+.status-badge.ready {
+    color: var(--mc-green);
+    background-color: var(--mc-ui-black);
+}
+
+.workspace {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+    overflow: hidden; /* Lock global height to 100vh */
+}
+
+#inventoryWorkspace {
+    overflow-y: auto; /* Scroll only the inventory if it gets too tall */
+    flex-shrink: 1;   /* Allow it to compress safely */
+}
+
+
+
+.control-panel {
+    background-color: var(--mc-ui-bg);
+    padding: 8px 10px;
+    border: 2px solid var(--mc-ui-black);
+    border-top-color: var(--mc-ui-border-light);
+    border-left-color: var(--mc-ui-border-light);
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 2px 2px 0px rgba(0,0,0,0.5);
+}
+
+
+button, .primary-btn, .secondary-btn {
+    background-color: var(--mc-ui-bg);
+    border: 2px solid var(--mc-ui-black);
+    border-top-color: var(--mc-ui-border-light);
+    border-left-color: var(--mc-ui-border-light);
+    color: var(--mc-ui-black);
+    padding: 6px 12px;
+    cursor: pointer;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    display: inline-block;
+}
+
+button:active, .primary-btn:active {
+    border-top-color: var(--mc-ui-border-dark);
+    border-left-color: var(--mc-ui-border-dark);
+    border-bottom-color: var(--mc-ui-border-light);
+    border-right-color: var(--mc-ui-border-light);
+    background-color: var(--mc-slot-bg);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Authentic Bedrock Green Button */
+.mc-green-btn {
+    background-color: #3ca33c; /* Vanilla Bedrock Green */
+    color: #ffffff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-weight: bold;
+    font-size: 0.9rem;
+    padding: 8px 16px;
+    border: none;
+    cursor: pointer;
+    text-transform: uppercase;
+    /* Creating the classic 3D bevel effect */
+    box-shadow: 
+        inset 2px 2px 0px rgba(255, 255, 255, 0.4),
+        inset -2px -2px 0px rgba(0, 0, 0, 0.4),
+        2px 2px 4px rgba(0, 0, 0, 0.5);
+    transition: all 0.1s ease;
+}
+
+.mc-green-btn:hover:not(:disabled) {
+    background-color: #45b845; /* Slightly brighter on hover */
+}
+
+.mc-green-btn:active:not(:disabled) {
+    /* Invert the bevel when clicked */
+    box-shadow: 
+        inset 2px 2px 0px rgba(0, 0, 0, 0.4),
+        inset -2px -2px 0px rgba(255, 255, 255, 0.2);
+    transform: translateY(1px);
+}
+
+.mc-green-btn:disabled {
+    background-color: #555555;
+    color: #aaaaaa;
+    cursor: not-allowed;
+    box-shadow: 
+        inset 2px 2px 0px rgba(255, 255, 255, 0.1),
+        inset -2px -2px 0px rgba(0, 0, 0, 0.2);
+}
+
+
+.console-output {
+    background-color: var(--mc-ui-bg);
+    border: 2px solid var(--mc-ui-black);
+    border-top-color: var(--mc-ui-border-light);
+    border-left-color: var(--mc-ui-border-light);
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    flex: 1; /* Stretch to fill empty screen on load */
+    min-height: 20vh; /* Don't get fully crushed when inventory opens */
+    box-shadow: 2px 2px 0px rgba(0,0,0,0.5);
+}
+
+
+.console-output h3 {
+    margin: 0;
+    padding: 10px;
+    border-bottom: 2px solid var(--mc-ui-border-dark);
+    font-size: 1rem;
+}
+
+.log-container {
+    background-color: var(--mc-ui-black);
+    color: var(--mc-ui-border-light);
+    padding: 10px;
+    flex: 1;
+    overflow-y: auto;
+    /* We keep a standard monospace font here for readability, but disable smoothing */
+    font-family: 'Courier New', monospace;
+    font-size: 0.85rem;
+    line-height: 1.4;
+}
+
+.log-line.success { color: var(--mc-green); }
+.log-line.error { color: #ff5555; }
+.log-line.warn { color: #ffaa00; }
+.log-line.debug { color: #55ffff; }
+.log-line.info { color: #aaaaaa; }
+
+/* --- AUTHENTIC BEDROCK MODAL --- */
+.mc-modal-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex; justify-content: center; align-items: center;
+    z-index: 100;
+    backdrop-filter: blur(2px);
+}
+.mc-modal {
+    background: var(--mc-ui-bg);
+    border: 3px solid;
+    border-color: var(--mc-ui-border-light) var(--mc-ui-border-dark) var(--mc-ui-border-dark) var(--mc-ui-border-light);
+    width: 90%; max-width: 400px;
+    box-shadow: 4px 4px 0px rgba(0,0,0,0.5);
+    display: flex; flex-direction: column;
+    padding: 4px;
+}
+.mc-modal-header {
+    background: transparent; 
+    color: #444444; 
+    padding: 6px 12px 10px 12px; 
+    font-size: 1.1rem; 
+    text-align: left; 
+    font-weight: bold;
+}
+.mc-modal-body { 
+    padding: 10px; 
+    display: flex; 
+    flex-direction: column; 
+    background: var(--mc-slot-bg);
+    border: 2px solid;
+    border-color: var(--mc-ui-border-dark) var(--mc-ui-border-light) var(--mc-ui-border-light) var(--mc-ui-border-dark);
+    margin: 0 4px;
+}
+.mc-input {
+    background: var(--mc-ui-black); color: var(--mc-ui-border-light);
+    border: 2px solid;
+    border-color: var(--mc-ui-border-dark) var(--mc-ui-border-light) var(--mc-ui-border-light) var(--mc-ui-border-dark);
+    padding: 10px; font-family: 'BedrockFont', monospace; font-size: 0.9rem;
+    width: 100%; box-sizing: border-box; margin-top: 5px;
+}
+.mc-modal-footer {
+    padding: 12px 4px 4px 4px; 
+    display: flex; 
+    justify-content: flex-end; 
+    gap: 15px;
+    background: transparent; 
+    border-top: none;
+}
+.mc-modal-footer button { padding: 8px 20px; font-size: 0.9rem; min-width: 120px; }
+
+
+/* --- UI HELPERS --- */
+.mc-tooltip {
+    color: var(--mc-green);
+    cursor: pointer;
+    font-weight: bold;
+    background: var(--mc-ui-black);
+    padding: 0 4px;
+    border: 1px solid var(--mc-ui-border-dark);
+    font-size: 0.8rem;
+}
+.mc-tooltip:active { background: var(--mc-slot-bg); }
+
+/* --- BLOCKY RIBBON NAVIGATION --- */
+.ribbon-nav {
+    display: flex;
+    flex-wrap: wrap; /* Allows buttons to drop to a new line instead of scrolling */
+    gap: 4px;
+    padding: 6px;
+    margin-bottom: 10px;
+    background: var(--mc-slot-bg);
+    border: 2px solid var(--mc-ui-border-dark);
+    border-bottom-color: var(--mc-ui-border-light);
+    border-right-color: var(--mc-ui-border-light);
+}
+.ribbon-btn {
+    background-color: var(--mc-ui-bg);
+    border: 2px solid var(--mc-ui-black);
+    border-top-color: var(--mc-ui-border-light);
+    border-left-color: var(--mc-ui-border-light);
+    color: var(--mc-ui-black);
+    padding: 4px 8px;
+    cursor: pointer;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    font-family: 'BedrockFont', monospace;
+    white-space: nowrap;
+    flex-grow: 1; /* Automatically stretches the buttons to fill empty space for a neat grid */
+    text-align: center;
+}
+.ribbon-btn:active {
+    background-color: var(--mc-slot-bg);
+    border-top-color: var(--mc-ui-border-dark);
+    border-left-color: var(--mc-ui-border-dark);
+    border-bottom-color: var(--mc-ui-border-light);
+    border-right-color: var(--mc-ui-border-light);
+}
+.ribbon-btn.active {
+    background-color: var(--mc-green);
+    border-color: var(--mc-ui-black);
+    border-top-color: #aaffaa;
+    border-left-color: #aaffaa;
+    color: #000;
+}
+.ribbon-view {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+}
+.ribbon-view.active {
+    display: flex;
+}
+
+/* --- INVENTORY ICONS & EFFECTS --- */
+.lock-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 12px 12px 0 0;
+    z-index: 5;
+}
+.lock-slot {
+    border-color: #FF5555 transparent transparent transparent;
+}
+.lock-inv {
+    border-color: #FFFF55 transparent transparent transparent;
+}
+
+/* --- ENCHANTED GLINT ANIMATION --- */
+@keyframes glint-pulse {
+    0% { filter: drop-shadow(0 0 2px rgba(180, 50, 255, 0.4)) brightness(1); }
+    50% { filter: drop-shadow(0 0 8px rgba(180, 50, 255, 0.85)) brightness(1.15); }
+    100% { filter: drop-shadow(0 0 2px rgba(180, 50, 255, 0.4)) brightness(1); }
+}
+
+/* --- PRECISE SURFACE GLINT (MASKED) --- */
+.glint-overlay {
+    position: absolute;
+    width: 80%; 
+    height: 80%;
+    background: linear-gradient(65deg, transparent 40%, rgba(180, 50, 255, 0.8) 50%, transparent 60%);
+    background-size: 250% 250%;
+    animation: glint-slide 2s infinite linear;
+    -webkit-mask-size: contain;
+    -webkit-mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+    mask-size: contain;
+    mask-position: center;
+    mask-repeat: no-repeat;
+    pointer-events: none;
+    z-index: 3;
+    mix-blend-mode: screen;
+}
+
+.glint-overlay-3d {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(65deg, transparent 40%, rgba(180, 50, 255, 0.8) 50%, transparent 60%);
+    background-size: 250% 250%;
+    animation: glint-slide 2s infinite linear;
+    pointer-events: none;
+    mix-blend-mode: screen;
+}
+
+@keyframes glint-slide {
+    0% { background-position: 250% 250%; }
+    100% { background-position: -50% -50%; }
+}
+
+.enchanted-item {
+    animation: glint-pulse 2.5s infinite alternate ease-in-out;
+}
+
+/* --- 3D ISOMETRIC GLINT STENCIL --- */
+.glint-stencil-3d {
+    position: absolute;
+    width: 28.3px; 
+    height: 31.5px; 
+    top: 50%; 
+    left: 50%; 
+    transform: translate(-50%, -50%);
+    z-index: 5; 
+    pointer-events: none;
+    clip-path: polygon(50% 0%, 100% 22.5%, 100% 77.5%, 50% 100%, 0% 77.5%, 0% 22.5%);
+    background: linear-gradient(65deg, transparent 40%, rgba(180, 50, 255, 0.8) 50%, transparent 60%);
+    background-size: 250% 250%;
+    /* Combine the slide AND the pulse! */
+    animation: glint-slide 2s infinite linear, glint-pulse 2.5s infinite alternate ease-in-out;
+    mix-blend-mode: screen;
+}
+
+
+/* --- CUSTOM AUTOCOMPLETE DROPDOWN --- */
+.mc-autocomplete-dropdown {
+    position: fixed; /* Pins exactly to the screen coordinates, ignoring modal scroll */
+    background: var(--mc-ui-black);
+    border: 2px solid var(--mc-ui-border-dark);
+    max-height: 150px; /* Protects the onscreen keyboard */
+    overflow-y: auto;
+    z-index: 9999;
+    display: none;
+    box-shadow: 4px 4px 0px rgba(0,0,0,0.6);
+}
+.mc-autocomplete-item {
+    padding: 8px 10px;
+    color: var(--mc-ui-border-light);
+    font-size: 0.8rem;
+    cursor: pointer;
+    border-bottom: 1px solid #333;
+    font-family: 'BedrockFont', monospace;
+}
+.mc-autocomplete-item:last-child {
+    border-bottom: none;
+}
+.mc-autocomplete-item:hover, .mc-autocomplete-item:active {
+    background: var(--mc-slot-bg);
+}
+/* --- GRID SLOT STYLING --- */
+.mc-slot {
+    background-color: var(--mc-slot-bg);
+    border: 2px solid var(--mc-ui-border-dark);
+    border-bottom-color: var(--mc-ui-border-light);
+    border-right-color: var(--mc-ui-border-light);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    cursor: pointer;
+}
+
+/* --- 3D BLOCK MODEL ENGINE --- */
+.mc-3d-container {
+    position: absolute;
+    width: 20px; 
+    height: 20px;
+    top: 50%; 
+    left: 50%;
+    margin-top: -10px; 
+    margin-left: -10px;
+    transform-style: preserve-3d;
+    transform: rotateX(-30deg) rotateY(45deg);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.mc-3d-face {
+    position: absolute;
+    width: 20px; 
+    height: 20px;
+    image-rendering: pixelated;
+    background-color: transparent;
+}
+
+/* Construct the isometric projection */
+.mc-3d-top { 
+    transform: rotateX(90deg) translateZ(10px); 
+}
+.mc-3d-left { 
+    transform: rotateY(-90deg) translateZ(10px); 
+    filter: brightness(0.8); 
+}
+.mc-3d-right { 
+    transform: translateZ(10px); 
+    filter: brightness(0.5); 
+}
+
+/* --- BOOT DASHBOARD ANIMATIONS --- */
+@keyframes loading-swell {
+    0% { transform: scale(0.85); opacity: 0.6; text-shadow: none; }
+    100% { transform: scale(1); opacity: 1; text-shadow: 0 0 6px rgba(85, 255, 85, 0.6); }
+}
+
+.step-loading {
+    display: inline-block;
+    color: var(--mc-green);
+    animation: loading-swell 1.2s infinite alternate ease-in-out;
+}
+
+/* --- ORE UI DESIGN SYSTEM --- */
+
+/* 1. Bedrock Slider Toggles (Checkboxes) */
+input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 44px;
+    height: 24px;
+    background: #1e1e1e;
+    border: 2px solid #555555;
+    position: relative;
+    cursor: pointer;
+    outline: none;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+input[type="checkbox"]::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    background: #cccccc;
+    transition: all 0.2s ease;
+    box-shadow: 2px 2px 0px rgba(0,0,0,0.4);
+}
+
+input[type="checkbox"]::before {
+    content: 'O';
+    position: absolute;
+    right: 6px;
+    top: 2px;
+    color: #888;
+    font-family: sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+input[type="checkbox"]:checked {
+    background: #3ca33c;
+    border-color: #3ca33c;
+}
+
+input[type="checkbox"]:checked::after {
+    left: 22px;
+    background: #ffffff;
+}
+
+input[type="checkbox"]:checked::before {
+    content: 'I';
+    left: 8px;
+    color: #ffffff;
+}
+
+/* 2. Custom Select Dropdowns */
+.ore-select-wrapper {
+    position: relative;
+    user-select: none;
+    font-family: 'BedrockFont', monospace;
+}
+.ore-select-display {
+    background: #3c3c3e;
+    border: 2px solid var(--mc-ui-border-dark);
+    color: #ffffff;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: inset 0px -2px 0px rgba(0,0,0,0.3);
+    height: 100%;
+}
+.ore-select-display:hover { background: #4a4a4c; }
+.ore-select-display::after {
+    content: '▼';
+    font-size: 0.7rem;
+    color: #aaaaaa;
+    margin-left: 10px;
+}
+.ore-select-display.open::after { content: '▲'; }
+
+.ore-select-dropdown {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 0;
+    right: 0;
+    background: #313233;
+    border: 2px solid var(--mc-ui-border-dark);
+    z-index: 1000;
+    max-height: 35vh; /* Significantly taller, scales with device screen */
+    overflow-y: auto;
+    display: none;
+    /* Heavy outer drop shadow + Inner inset shadows acting as scroll indicators */
+    box-shadow: 
+        0px 6px 12px rgba(0,0,0,0.8),
+        inset 0px 12px 10px -10px rgba(0,0,0,0.9),
+        inset 0px -12px 10px -10px rgba(0,0,0,0.9);
+}
+
+/* Authentic UI Scrollbar for the Dropdown */
+.ore-select-dropdown::-webkit-scrollbar {
+    width: 10px;
+}
+.ore-select-dropdown::-webkit-scrollbar-track {
+    background: #1e1e1e;
+    border-left: 2px solid var(--mc-ui-border-dark);
+}
+.ore-select-dropdown::-webkit-scrollbar-thumb {
+    background: #555555;
+    border: 2px solid #1e1e1e;
+}
+.ore-select-dropdown::-webkit-scrollbar-thumb:hover {
+    background: var(--mc-green);
+}
+
+.ore-select-option {
+    padding: 10px 12px;
+    color: #cccccc;
+    font-size: 0.85rem;
+    cursor: pointer;
+    border-bottom: 1px solid #2a2a2b;
+}
+.ore-select-option:last-child { border-bottom: none; }
+.ore-select-option:hover {
+    background: #3c3c3e;
+    color: #ffffff;
+}
+.ore-select-option.selected {
+    background: #1e1e1f;
+    color: var(--mc-green);
+    border-left: 3px solid var(--mc-green);
+}
+
+/* Hard-hide native selects hijacked by OreUI */
+select.ore-hidden {
+    display: none !important;
+}
+
+/* --- ADMIN PANEL & RIBBONS --- */
+.mc-admin-panel {
+    background: var(--mc-slot-bg);
+    border: 2px solid;
+    border-color: var(--mc-ui-border-dark) var(--mc-ui-border-light) var(--mc-ui-border-light) var(--mc-ui-border-dark);
+    padding: 8px;
+    box-shadow: inset 2px 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.ribbon-dropdown {
+    width: 100% !important;
+}
+
+.ribbon-dropdown .ore-select-display {
+    background: #3c3c3e;
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    color: #ffd700;
+    /* Distinct gold text for admin tools */
+    border: 2px solid;
+    border-color: var(--mc-ui-border-light) var(--mc-ui-border-dark) var(--mc-ui-border-dark) var(--mc-ui-border-light);
+}
+
+.ribbon-dropdown .ore-select-display:hover {
+    background: #4a4a4c;
+    color: #ffffff;
+}
+
+.ribbon-dropdown .ore-select-option {
+    font-size: 0.75rem;
+    padding: 8px 10px;
+}
+
+.ribbon-dropdown .ore-select-option[data-value="clear_all"] {
+    color: #ff5555;
+    font-weight: bold;
+}
