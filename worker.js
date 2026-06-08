@@ -99,50 +99,13 @@ onmessage = async function(e) {
                 urlsToCache.add(`${baseUrl}/block/grass_block_side.png`);
                 urlsToCache.add(`${baseUrl}/item/firework_rocket.png`);
                 
-                const BEDROCK_TO_JAVA_MAP = {
-                    'bucketaxolotl': 'axolotl_bucket',
-                    'bucketcustomfish': 'tropical_fish_bucket',
-                    'bucketfish': 'cod_bucket',
-                    'bucketlava': 'lava_bucket',
-                    'bucketpowdersnow': 'powder_snow_bucket',
-                    'bucketpuffer': 'pufferfish_bucket',
-                    'bucketsalmon': 'salmon_bucket',
-                    'buckettadpole': 'tadpole_bucket',
-                    'buckettropical': 'tropical_fish_bucket',
-                    'bucketwater': 'water_bucket',
-                    'gold_sword': 'golden_sword',
-                    'gold_pickaxe': 'golden_pickaxe',
-                    'gold_axe': 'golden_axe',
-                    'gold_shovel': 'golden_shovel',
-                    'gold_hoe': 'golden_hoe',
-                    'gold_helmet': 'golden_helmet',
-                    'gold_chestplate': 'golden_chestplate',
-                    'gold_leggings': 'golden_leggings',
-                    'gold_boots': 'golden_boots',
-                    'appleenchanted': 'enchanted_golden_apple',
-                    'noteblock': 'note_block',
-                    'waterlily': 'lily_pad',
-                    'melon_block': 'melon',
-                    'brick_block': 'bricks',
-                    'snow_layer': 'snow',
-                    'slime': 'slime_block',
-                    'lit_pumpkin': 'jack_o_lantern',
-                    'mob_spawner': 'spawner',
-                    'portal': 'nether_portal',
-                    'lit_redstone_lamp': 'redstone_lamp',
-                    'magma': 'magma_block',
-                    'hardened_clay': 'terracotta',
-                    'stained_hardened_clay': 'terracotta',
-                    'tallgrass': 'grass',
-                    'wooden_door': 'oak_door',
-                    'leaves2': 'leaves',
-                    'log2': 'log'
-                };
-                
                 // Map the dictionary to URLs
                 for (const id of dict) {
                     let cleanName = id.replace('minecraft:', '');
-                    if (BEDROCK_TO_JAVA_MAP[cleanName]) cleanName = BEDROCK_TO_JAVA_MAP[cleanName];
+                    // Use the meta dict passed from the main thread instead of a hardcoded map
+                    if (meta.javaIdMap && meta.javaIdMap[cleanName]) {
+                        cleanName = meta.javaIdMap[cleanName];
+                    }
                     const assetType = meta[id] || 'item';
                     if (assetType === 'block') {
                         urlsToCache.add(`${baseUrl}/block/${cleanName}.png`);
