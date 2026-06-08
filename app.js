@@ -293,31 +293,10 @@ const TRIM_COLORS = {
 function generateSlotGraphic(id, tag = null) {
     let cleanName = id ? id.replace('minecraft:', '') : 'unknown';
     
-    // --- BEDROCK TO JAVA DICTIONARY MAPPER ---
-    // A heavy-handed centralized matrix for all legacy ID divergences
-    const BEDROCK_TO_JAVA_MAP = {
-        // Liquids & Buckets
-        'bucketaxolotl': 'axolotl_bucket', 'bucketcustomfish': 'tropical_fish_bucket',
-        'bucketfish': 'cod_bucket', 'bucketlava': 'lava_bucket',
-        'bucketpowdersnow': 'powder_snow_bucket', 'bucketpuffer': 'pufferfish_bucket',
-        'bucketsalmon': 'salmon_bucket', 'buckettadpole': 'tadpole_bucket',
-        'buckettropical': 'tropical_fish_bucket', 'bucketwater': 'water_bucket',
-        // Golden Gear
-        'gold_sword': 'golden_sword', 'gold_pickaxe': 'golden_pickaxe',
-        'gold_axe': 'golden_axe', 'gold_shovel': 'golden_shovel', 'gold_hoe': 'golden_hoe',
-        'gold_helmet': 'golden_helmet', 'gold_chestplate': 'golden_chestplate',
-        'gold_leggings': 'golden_leggings', 'gold_boots': 'golden_boots',
-        // Common Blocks & Items
-        'appleenchanted': 'enchanted_golden_apple', 'noteblock': 'note_block',
-        'waterlily': 'lily_pad', 'melon_block': 'melon', 'brick_block': 'bricks',
-        'snow_layer': 'snow', 'slime': 'slime_block', 'lit_pumpkin': 'jack_o_lantern',
-        'mob_spawner': 'spawner', 'portal': 'nether_portal', 'lit_redstone_lamp': 'redstone_lamp',
-        'magma': 'magma_block', 'hardened_clay': 'terracotta', 'stained_hardened_clay': 'terracotta',
-        'tallgrass': 'grass', 'wooden_door': 'oak_door', 'leaves2': 'leaves', 'log2': 'log'
-    };
-
-    if (BEDROCK_TO_JAVA_MAP[cleanName]) {
-        cleanName = BEDROCK_TO_JAVA_MAP[cleanName];
+    // --- DYNAMIC BEDROCK TO JAVA DICTIONARY MAPPER ---
+    // Instead of a hard-coded mapping, we use the one dynamically built from language files.
+    if (window.BEDROCK_TO_JAVA_MAP && window.BEDROCK_TO_JAVA_MAP[cleanName]) {
+        cleanName = window.BEDROCK_TO_JAVA_MAP[cleanName];
     }
     
     // --- NBT LEGACY BUCKET OVERRIDE ---
@@ -2678,6 +2657,33 @@ async function buildDictionary() {
         const ids = new Set();
         
         // 1. Fetch Blocks/Items from Lang File
+        const javaLangRes = await fetch('https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.20.4/assets/minecraft/lang/en_us.json');
+        let javaNameToId = {};
+        if (javaLangRes.ok) {
+            const javaLang = await javaLangRes.json();
+            for (const key in javaLang) {
+                if (key.startsWith('item.minecraft.') || key.startsWith('block.minecraft.')) {
+                    const id = key.replace('item.minecraft.', '').replace('block.minecraft.', '');
+                    javaNameToId[javaLang[key]] = id;
+                }
+            }
+        }
+
+        window.BEDROCK_TO_JAVA_MAP = {
+            // Include legacy overrides that might not perfectly match language files
+            'bucketaxolotl': 'axolotl_bucket', 'bucketcustomfish': 'tropical_fish_bucket',
+            'bucketfish': 'cod_bucket', 'bucketlava': 'lava_bucket',
+            'bucketpowdersnow': 'powder_snow_bucket', 'bucketpuffer': 'pufferfish_bucket',
+            'bucketsalmon': 'salmon_bucket', 'buckettadpole': 'tadpole_bucket',
+            'buckettropical': 'tropical_fish_bucket', 'bucketwater': 'water_bucket',
+            'appleenchanted': 'enchanted_golden_apple', 'noteblock': 'note_block',
+            'waterlily': 'lily_pad', 'melon_block': 'melon', 'brick_block': 'bricks',
+            'snow_layer': 'snow', 'slime': 'slime_block', 'lit_pumpkin': 'jack_o_lantern',
+            'mob_spawner': 'spawner', 'portal': 'nether_portal', 'lit_redstone_lamp': 'redstone_lamp',
+            'magma': 'magma_block', 'hardened_clay': 'terracotta', 'stained_hardened_clay': 'terracotta',
+            'tallgrass': 'grass', 'wooden_door': 'oak_door', 'leaves2': 'leaves', 'log2': 'log'
+        };
+
         const langRes = await fetch('https://raw.githubusercontent.com/Mojang/bedrock-samples/main/resource_pack/texts/en_US.lang');
         if (langRes.ok) {
             const text = await langRes.text();
@@ -2689,16 +2695,35 @@ async function buildDictionary() {
                     window.mcDictMeta.set(id, 'potion');
                     continue;
                 }
-                if (!line.includes('.name=')) continue;
-                const rawKey = line.split('.name=')[0].toLowerCase().trim();
+                if (!line.includes('=')) continue;
+                const parts = line.split('=');
+                const rawKey = parts[0].toLowerCase().trim();
+                const displayValue = parts.slice(1).join('=').trim();
+
                 if (rawKey.startsWith('item.') || rawKey.startsWith('tile.') || rawKey.startsWith('block.')) {
-                    let cleanKey = rawKey.substring(rawKey.indexOf('.') + 1);
+                    let cleanKey = rawKey;
+                    if (cleanKey.endsWith('.name')) {
+                        cleanKey = cleanKey.substring(0, cleanKey.length - 5);
+                    }
+                    if (cleanKey.startsWith('item.')) cleanKey = cleanKey.substring(5);
+                    if (cleanKey.startsWith('tile.')) cleanKey = cleanKey.substring(5);
+                    if (cleanKey.startsWith('block.')) cleanKey = cleanKey.substring(6);
+
                     if (cleanKey.startsWith('minecraft.')) cleanKey = cleanKey.substring(10);
+
                     const finalId = cleanKey.split('.')[0];
                     if (finalId && /^[a-z0-9_]+$/.test(finalId)) {
                         const fullId = 'minecraft:' + finalId;
                         ids.add(fullId);
                         window.mcDictMeta.set(fullId, rawKey.includes('block') || rawKey.includes('tile') ? 'block' : 'item');
+
+                        // Cross-reference Bedrock display name with Java dictionary to map IDs!
+                        if (javaNameToId[displayValue]) {
+                            const jId = javaNameToId[displayValue];
+                            if (finalId !== jId) {
+                                window.BEDROCK_TO_JAVA_MAP[finalId] = jId;
+                            }
+                        }
                     }
                 }
             }
@@ -2802,6 +2827,7 @@ async function runBootSequence() {
         
         const metaObject = {};
         window.mcDictMeta.forEach((value, key) => { metaObject[key] = value; });
+        metaObject.javaIdMap = window.BEDROCK_TO_JAVA_MAP;
         
         await new Promise((resolve) => {
             let cacheComplete = false;
